@@ -316,6 +316,7 @@ the overlay so ArgoCD owns it too.
   rollouts and disruptions.
 - Workflows use an explicit least-privilege `permissions:` block; only the push and
   bump jobs receive `packages: write` / `contents: write`.
+- Every GitHub Action is pinned to a full commit SHA with a version comment.
 - No AWS credentials exist in this repository. Terraform runs locally or through a
   separately configured OIDC role.
 
