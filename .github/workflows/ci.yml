@@ -92,8 +92,9 @@ jobs:
         run: |
           docker run -d --rm --name app-smoke -p 8080:8080 \
             "${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.sha_short }}"
-          for i in $(seq 1 15); do
+          for attempt in $(seq 1 15); do
             if curl -fsS http://localhost:8080/health; then exit 0; fi
+            echo "health check attempt ${attempt} failed, retrying"
             sleep 1
           done
           echo "Health check failed"; docker logs app-smoke; exit 1
