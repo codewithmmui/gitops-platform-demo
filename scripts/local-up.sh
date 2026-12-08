@@ -53,6 +53,7 @@ kubectl apply --server-side --force-conflicts -n argocd \
 kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
 
 info "Registering the ArgoCD Application"
+kubectl create namespace dev --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f "${ROOT_DIR}/argocd/application.yaml"
 # Point the cluster at the locally loaded image so no GHCR package is required.
 kubectl -n argocd patch application gitops-platform-demo-dev --type=merge -p "$(cat <<JSON
@@ -81,13 +82,19 @@ kubectl create configmap items-api-dashboard -n monitoring \
 kubectl label configmap items-api-dashboard -n monitoring grafana_dashboard=1 --overwrite
 
 info "Waiting for ArgoCD to sync the application"
+synced=false
 for _ in $(seq 1 30); do
   if kubectl -n dev get deployment items-api >/dev/null 2>&1; then
     kubectl -n dev rollout status deployment/items-api --timeout=180s
+    synced=true
     break
   fi
   sleep 5
 done
+if [ "${synced}" != true ]; then
+  warn "ArgoCD has not created the dev Deployment yet."
+  warn "Check the Application: kubectl -n argocd get application gitops-platform-demo-dev -o yaml"
+fi
 
 ARGOCD_PASSWORD="$(kubectl -n argocd get secret argocd-initial-admin-secret \
   -o jsonpath='{.data.password}' 2>/dev/null | base64 -d || true)"
