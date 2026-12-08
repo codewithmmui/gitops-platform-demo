@@ -17,7 +17,7 @@ replicas:
 
 images:
   - name: ghcr.io/codewithmmui/gitops-platform-demo
-    newTag: "latest"
+    newTag: "7ba9a27"
 
 patches:
   - target:
