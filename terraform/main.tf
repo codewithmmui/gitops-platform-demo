@@ -66,9 +66,10 @@ module "eks" {
   enable_cluster_creator_admin_permissions = true
 
   cluster_addons = {
-    coredns    = {}
-    kube-proxy = {}
-    vpc-cni    = {}
+    coredns        = {}
+    kube-proxy     = {}
+    vpc-cni        = {}
+    metrics-server = {}
   }
 
   eks_managed_node_groups = {
