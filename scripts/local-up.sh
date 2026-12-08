@@ -36,7 +36,10 @@ info "Building and loading the application image"
 TAG="$(sed -n 's/^[[:space:]]*newTag:[[:space:]]*"\?\([^"]*\)"\?[[:space:]]*$/\1/p' \
   "${ROOT_DIR}/k8s/overlays/dev/kustomization.yaml" | head -n1)"
 TAG="${TAG:-latest}"
-docker build -t "${APP_IMAGE}:${TAG}" "${ROOT_DIR}/app"
+docker build \
+  --build-arg APP_VERSION="${TAG}" \
+  --build-arg GIT_SHA="$(git -C "${ROOT_DIR}" rev-parse --short=7 HEAD 2>/dev/null || echo unknown)" \
+  -t "${APP_IMAGE}:${TAG}" "${ROOT_DIR}/app"
 kind load docker-image --name "${CLUSTER_NAME}" "${APP_IMAGE}:${TAG}"
 
 info "Installing metrics-server (required by the HPA)"

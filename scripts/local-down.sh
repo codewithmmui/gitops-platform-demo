@@ -24,6 +24,8 @@ else
 fi
 
 info "Removing locally built image"
-docker image rm "ghcr.io/codewithmmui/gitops-platform-demo:latest" >/dev/null 2>&1 || true
+TAG="$(sed -n 's/^[[:space:]]*newTag:[[:space:]]*"\?\([^"]*\)"\?[[:space:]]*$/\1/p' \
+  "${ROOT_DIR}/k8s/overlays/dev/kustomization.yaml" | head -n1)"
+docker image rm "ghcr.io/codewithmmui/gitops-platform-demo:${TAG:-latest}" >/dev/null 2>&1 || true
 
 echo "Done."
