@@ -1,0 +1,9 @@
+aws_region        = "eu-west-1"
+project_name      = "gitops-platform-demo"
+environment       = "dev"
+kubernetes_version = "1.31"
+
+node_instance_types = ["t3.small"]
+node_desired_size   = 2
+node_min_size       = 1
+node_max_size       = 3
